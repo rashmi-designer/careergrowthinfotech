@@ -176,12 +176,12 @@ if (!function_exists('cg_format_date')) {
 
 $hasFilters = $search !== '' || $jobTypeFilter !== '' || $locationFilter !== '' || $experienceFilter !== '' || $categoryFilter !== '';
 if ($categoryFilter !== '') {
-    $emptyStateTitle = 'No jobs available in this category.';
-    $emptyStateText = 'There are currently no job listings in this category.';
+    $emptyStateTitle = 'Didn\'t Find the Right Opportunity?';
+    $emptyStateText = 'We couldn\'t find a job matching your search right now. Don\'t worry! Get in touch with our team, and we\'ll be happy to help you explore suitable career opportunities.';
 } else {
-    $emptyStateTitle = $hasFilters ? 'No matching jobs found' : 'No jobs available right now';
+    $emptyStateTitle = $hasFilters ? 'Didn\'t Find the Right Opportunity?' : 'No jobs available right now';
     $emptyStateText = $hasFilters
-        ? 'Try adjusting your search or clearing the filters to explore all current opportunities.'
+        ? 'We couldn\'t find a job matching your search right now. Don\'t worry! Get in touch with our team, and we\'ll be happy to help you explore suitable career opportunities.'
         : 'New openings will appear here as soon as Career Grow Infotech publishes them.';
 }
 ?>
@@ -576,6 +576,30 @@ if ($categoryFilter !== '') {
             flex-direction: column;
             align-items: flex-start;
         }
+
+        .empty-state {
+            padding: 1.35rem 1rem;
+            border-radius: 0.85rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            line-height: 1.35;
+        }
+
+        .empty-state p {
+            max-width: 32rem;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.65;
+        }
+
+        .empty-state-contact-btn {
+            width: 100%;
+            max-width: 260px;
+            min-height: 48px;
+            white-space: normal;
+        }
     }
 </style>
 
@@ -636,14 +660,10 @@ if ($categoryFilter !== '') {
             </div>
 
             <?php if ($totalJobs === 0): ?>
-                <div class="empty-state">
+                <div class="empty-state" role="status">
                     <h3><?php echo htmlspecialchars($emptyStateTitle, ENT_QUOTES, 'UTF-8'); ?></h3>
                     <p><?php echo htmlspecialchars($emptyStateText, ENT_QUOTES, 'UTF-8'); ?></p>
-                    <?php if ($hasFilters): ?>
-                        <a href="jobs.php" class="home-cta-btn">Clear Filters</a>
-                    <?php else: ?>
-                        <a href="contact.php" class="home-cta-btn">Contact Us</a>
-                    <?php endif; ?>
+                    <a href="contact.php" class="home-cta-btn empty-state-contact-btn"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Contact Our Team</a>
                 </div>
             <?php else: ?>
                 <div class="page-toolbar">

@@ -13,7 +13,9 @@ require_once __DIR__ . '/includes/navbar.php';
             @media (max-width: 991.98px) { .slider { height: 520px; } }
             @media (max-width: 767.98px) { .slider { height: 500px; min-height: 430px; } }
             .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 900ms ease; display: flex; align-items: center; }
-            .slide[data-index="1"] { background-position: center top; }
+            .slide[data-index="0"],
+            .slide[data-index="1"],
+            .slide[data-index="2"] { background-repeat: no-repeat; background-size: auto 100%; background-position: right center; }
             .slide.active { opacity: 1; z-index: 2; }
             .slide::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 18, 39, .66) 0%, rgba(6, 29, 61, .54) 37%, rgba(7, 32, 65, .16) 68%, rgba(7, 32, 65, .08) 100%), linear-gradient(180deg, rgba(5, 18, 37, .03), rgba(5, 18, 37, .24)); }
             .slide .container { position: relative; z-index: 3; }
@@ -68,6 +70,9 @@ require_once __DIR__ . '/includes/navbar.php';
             }
             @media (max-width: 767.98px) {
                 .slide { align-items: flex-end; padding-bottom: 3.75rem; background-position: 58% center; }
+                .slide[data-index="0"],
+                .slide[data-index="1"],
+                .slide[data-index="2"] { background-position: right center; }
                 .slide-content { max-width: 100%; padding: 1.5rem; border-radius: 1.15rem; }
                 .slide h2 { font-size: clamp(2rem, 9vw, 2.75rem); }
                 .slide .animate {
@@ -316,7 +321,7 @@ require_once __DIR__ . '/includes/navbar.php';
             }
         </style>
         <div class="slider" role="region" aria-label="Homepage hero slider">
-            <div class="slide" data-index="0" style="background-image: url('assets/images/hero4.jpg');">
+            <div class="slide" data-index="0" style="background-image: url('assets/images/hero52.jpg');">
                 <div class="slide-bg-zoom" style="position:absolute;inset:0;background-image:linear-gradient(0deg, rgba(13,110,253,0.15), rgba(13,110,253,0.05));"></div>
                 <div class="container">
                     <div class="slide-content">
@@ -331,7 +336,7 @@ require_once __DIR__ . '/includes/navbar.php';
                 </div>
             </div>
 
-            <div class="slide" data-index="1" style="background-image: url('assets/images/hero5.jpg');">
+            <div class="slide" data-index="1" style="background-image: url('assets/images/heroB.jpg');">
                 <div class="slide-bg-zoom" style="position:absolute;inset:0;background-image:linear-gradient(0deg, rgba(2,132,199,0.12), rgba(2,132,199,0.04));"></div>
                 <div class="container">
                     <div class="slide-content">
@@ -1366,7 +1371,7 @@ require_once __DIR__ . '/includes/navbar.php';
                 <div class="col-lg-5">
                     <div class="career-growth-visual reveal" data-index="0">
                         <div class="career-growth-media">
-                            <img src="assets/images/buildcareer1.jpg" alt="Professional preparing for the next career opportunity" class="career-growth-image">
+                            <img src="assets/images/hero4.jpg" alt="Job application on a typewriter" class="career-growth-image career-growth-hero4">
                             <div class="career-growth-kicker">BUILD YOUR CAREER</div>
                             <div class="career-growth-media-label"><i class="bi bi-stars" aria-hidden="true"></i> Your next move starts here</div>
                         </div>

@@ -1,5 +1,12 @@
-<?php require_once __DIR__ . '/includes/header.php'; ?>
-<?php require_once __DIR__ . '/includes/navbar.php'; ?>
+﻿<?php require_once __DIR__ . '/includes/header.php'; ?>
+<?php
+require_once __DIR__ . '/includes/db.php';
+$teamConnection = getDbConnection();
+$teamResult = $teamConnection->query('SELECT name, designation, photo, bio FROM team_members WHERE is_active = 1 AND is_ceo = 0 ORDER BY display_order ASC, id ASC');
+$teamMembers = $teamResult ? $teamResult->fetch_all(MYSQLI_ASSOC) : [];
+$teamConnection->close();
+require_once __DIR__ . '/includes/navbar.php';
+?>
 
 <style>
     .about-hero {
@@ -40,6 +47,247 @@
         background: var(--cg-white);
         box-shadow: var(--cg-shadow-soft);
         height: 100%;
+    }
+
+    .about-team-card {
+        position: relative;
+        height: 100%;
+        padding: 1.75rem 1.25rem;
+        text-align: center;
+        background: var(--cg-white);
+        border: 1px solid var(--cg-border);
+        border-radius: 1rem;
+        box-shadow: var(--cg-shadow-soft);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .about-team-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 3.5rem;
+        height: 3px;
+        border-radius: 0 0 999px 999px;
+        background: var(--team-accent, #0d6efd);
+        transform: translateX(-50%);
+        opacity: 0.72;
+        transition: width 0.22s ease, opacity 0.22s ease;
+    }
+
+    .about-team-card:hover {
+        transform: translateY(-5px);
+        background: color-mix(in srgb, var(--team-accent, #0d6efd) 9%, #e8eef7);
+        border-color: color-mix(in srgb, var(--team-accent, #0d6efd) 62%, #334155);
+        box-shadow: 0 18px 36px color-mix(in srgb, var(--team-accent, #0d6efd) 22%, transparent);
+    }
+
+    .about-team-card:hover::before {
+        width: 6rem;
+        opacity: 1;
+    }
+
+    .about-team-panel {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 2.25rem 1rem;
+        border: 1px solid rgba(13, 110, 253, 0.16);
+        border-radius: 1.75rem;
+        background:
+            radial-gradient(circle at 100% 0%, rgba(91, 151, 255, 0.15), transparent 26rem),
+            radial-gradient(circle at 0% 100%, rgba(80, 194, 208, 0.1), transparent 24rem),
+            linear-gradient(145deg, #fbfdff 0%, #eff5ff 55%, #f7fbff 100%);
+        box-shadow: 0 24px 60px rgba(30, 78, 140, 0.12);
+    }
+
+    .about-team-panel::before,
+    .about-team-panel::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 15rem;
+        height: 15rem;
+        border: 1px solid rgba(13, 110, 253, 0.1);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .about-team-panel::before { top: -8rem; right: -6rem; }
+    .about-team-panel::after { bottom: -10rem; left: -7rem; width: 19rem; height: 19rem; }
+
+    .about-team-panel > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    @media (min-width: 768px) {
+        .about-team-panel { padding: 3.5rem 2.5rem; }
+    }
+
+    .about-team-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 96px;
+        height: 96px;
+        margin-bottom: 1rem;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(145deg, #eaf3ff, #cfe2ff);
+        color: var(--avatar-icon, #3978c5);
+        font-size: 4.8rem;
+        line-height: 1;
+        vertical-align: middle;
+    }
+
+    .about-team-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .about-team-grid .about-team-avatar {
+        color: var(--team-accent, #3978c5);
+        background: linear-gradient(145deg, color-mix(in srgb, var(--team-accent, #3978c5) 8%, white), color-mix(in srgb, var(--team-accent, #3978c5) 18%, white));
+    }
+
+    .about-team-heading .about-team-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.85rem;
+        border: 1px solid rgba(13, 110, 253, 0.12);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 5px 16px rgba(31, 74, 126, 0.06);
+        letter-spacing: 0.1em;
+    }
+
+    .about-team-heading .about-team-eyebrow::before {
+        content: "";
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: #0d6efd;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+    }
+
+    .about-team-heading h2 {
+        letter-spacing: -0.035em;
+    }
+
+    .about-team-heading > p:last-child {
+        max-width: 42rem;
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .about-team-card--ceo > p:last-child {
+        max-width: 42rem;
+        margin-right: auto;
+        margin-left: auto;
+        font-size: 1.05rem;
+        line-height: 1.75;
+    }
+
+    .about-team-avatar--woman { --avatar-icon: #9a63bd; }
+    .about-team-avatar--warm { --avatar-icon: #e58b52; }
+    .about-team-avatar--teal { --avatar-icon: #239a94; }
+    .about-team-avatar--navy { --avatar-icon: #344b79; }
+    .about-team-avatar--rose { --avatar-icon: #cf6d81; }
+    .about-team-avatar--gold { --avatar-icon: #c18a1e; }
+
+    .about-team-card--ceo {
+        width: min(100%, 800px);
+        margin: 0 auto;
+        padding: 2.5rem 2rem;
+        background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(236,245,255,0.96));
+        border-color: #cfe2ff;
+        box-shadow: 0 18px 44px rgba(35, 91, 164, 0.12);
+    }
+
+    .about-team-card--ceo::before {
+        width: 8rem;
+        height: 4px;
+        opacity: 1;
+        background: linear-gradient(90deg, #0d6efd, #49b7c9);
+    }
+
+    .about-team-card--ceo .about-team-avatar {
+        box-shadow: 0 0 0 8px rgba(13, 110, 253, 0.07), 0 12px 25px rgba(13, 110, 253, 0.12);
+    }
+
+    .about-team-card--ceo .about-team-avatar {
+        width: 112px;
+        height: 112px;
+        font-size: 1.75rem;
+    }
+
+    .about-team-card--ceo .about-team-avatar i {
+        font-size: 4.8rem;
+    }
+
+    .about-team-grid > div:nth-child(8n + 1) .about-team-card { --team-accent: #3978c5; }
+    .about-team-grid > div:nth-child(8n + 2) .about-team-card { --team-accent: #9a63bd; }
+    .about-team-grid > div:nth-child(8n + 3) .about-team-card { --team-accent: #239a94; }
+    .about-team-grid > div:nth-child(8n + 4) .about-team-card { --team-accent: #344b79; }
+    .about-team-grid > div:nth-child(8n + 5) .about-team-card { --team-accent: #c18a1e; }
+    .about-team-grid > div:nth-child(8n + 6) .about-team-card { --team-accent: #e58b52; }
+    .about-team-grid > div:nth-child(8n + 7) .about-team-card { --team-accent: #cf6d81; }
+    .about-team-grid > div:nth-child(8n + 8) .about-team-card { --team-accent: #7650dc; }
+
+    html[data-theme="dark"] .about-team-card {
+        background: rgba(17, 24, 39, 0.9);
+        border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] .about-team-panel {
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(17, 24, 39, 0.96));
+        border-color: rgba(148, 163, 184, 0.2);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] .about-team-card--ceo {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.98), rgba(17, 24, 39, 0.96));
+    }
+
+    html[data-theme="dark"] .about-team-card--ceo {
+        border-color: rgba(96, 165, 250, 0.32);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    }
+
+    html[data-theme="dark"] .about-team-card:hover {
+        background: color-mix(in srgb, var(--team-accent, #3b82f6) 18%, #111827);
+        border-color: color-mix(in srgb, var(--team-accent, #3b82f6) 65%, #1e293b);
+    }
+
+    html[data-theme="dark"] .about-team-card h3,
+    html[data-theme="dark"] .about-team-card h4 {
+        color: #f8fafc;
+    }
+
+    html[data-theme="dark"] .about-team-heading .about-team-eyebrow {
+        color: #bfdbfe;
+        background: rgba(30, 41, 59, 0.86);
+        border-color: rgba(96, 165, 250, 0.2);
+    }
+
+    html[data-theme="dark"] .about-team-grid .about-team-avatar {
+        background: linear-gradient(145deg, rgba(37, 99, 235, 0.16), rgba(30, 64, 175, 0.26));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .about-team-card,
+        .about-team-card::before { transition: none; }
+        .about-team-card:hover { transform: none; }
+    }
+
+    html[data-theme="dark"] .about-team-avatar {
+        color: #bfdbfe;
+        background: linear-gradient(145deg, rgba(37, 99, 235, 0.25), rgba(30, 64, 175, 0.35));
     }
 
     .about-icon {
@@ -119,13 +367,16 @@
     .about-cta-banner .btn-outline-light {
         border-color: #0d6efd;
         color: #0a58ca;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
 
     .about-cta-banner .btn-outline-light:hover,
     .about-cta-banner .btn-outline-light:focus {
-        background: #0d6efd;
-        border-color: #0d6efd;
+        background: #0a58ca;
+        border-color: #0a58ca;
         color: #ffffff;
+        box-shadow: 0 10px 20px rgba(10, 88, 202, 0.24);
+        transform: translateY(-2px);
     }
 
     /* Ensure outline buttons on the About page render with #0d6efd background by default
@@ -233,9 +484,11 @@
 
     html[data-theme="dark"] .about-cta-banner .btn-outline-light:hover,
     html[data-theme="dark"] .about-cta-banner .btn-outline-light:focus {
-        background: var(--cg-primary) !important;
-        border-color: var(--cg-primary) !important;
+        background: #0a58ca !important;
+        border-color: #0a58ca !important;
         color: var(--cg-white) !important;
+        box-shadow: 0 10px 20px rgba(10, 88, 202, 0.3) !important;
+        transform: translateY(-2px);
     }
 
     @media (max-width: 767.98px) {
@@ -307,13 +560,38 @@
         </div>
     </section>
 
+    <section class="py-5" aria-labelledby="about-team-heading">
+        <div class="container">
+            <div class="about-team-panel">
+            <div class="about-team-heading text-center mb-4 mb-lg-5">
+                <p class="about-team-eyebrow text-uppercase text-primary fw-semibold small mb-3">Dedicated professionals</p>
+                <h2 class="fw-bold mb-2" id="about-team-heading">Meet Our Team</h2>
+                <p class="text-muted mb-0">A committed team helping people and businesses move forward.</p>
+            </div>
+
+            <div class="about-team-card about-team-card--ceo mb-4 mb-lg-5">
+                <div class="about-team-avatar" aria-hidden="true"><i class="bi bi-person-circle"></i></div>
+                <h3 class="h4 fw-bold mb-3">Deepak Dhurekar</h3>
+                <p class="text-uppercase text-primary fw-semibold small mb-3">Chief Executive Officer</p>
+                <p class="text-muted mb-0">&ldquo;Our vision is to open doors to brighter careers and stronger communities. Our mission is to connect every person with meaningful opportunity, guided by integrity, empathy and a belief in shared growth.&rdquo;</p>
+            </div>
+
+            <div class="row g-3 g-lg-4 about-team-grid">
+                <?php foreach ($teamMembers as $teamMember): ?>
+                <div class="col-6 col-md-4 col-lg-3"><article class="about-team-card"><div class="about-team-avatar" aria-hidden="true"><?php if (!empty($teamMember['photo'])): ?><img src="uploads/team/<?php echo htmlspecialchars(basename((string)$teamMember['photo']), ENT_QUOTES, 'UTF-8'); ?>" alt=""><?php else: ?><i class="bi bi-person-circle"></i><?php endif; ?></div><h4 class="h6 fw-bold mb-1"><?php echo htmlspecialchars((string)$teamMember['name'], ENT_QUOTES, 'UTF-8'); ?></h4><p class="text-muted small mb-0"><?php echo htmlspecialchars((string)$teamMember['designation'], ENT_QUOTES, 'UTF-8'); ?></p></article></div>
+                <?php endforeach; ?>
+            </div>
+            </div>
+        </div>
+    </section>
+
     <section class="py-5">
         <div class="container">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-6">
                     <p class="text-uppercase text-primary fw-semibold small mb-2">Who we are</p>
                     <h2 class="fw-bold mb-3">A recruitment partner built around trust, clarity and growth.</h2>
-                    <p class="text-muted mb-3">We believe the right opportunity is not just about the job description — it is about fit, long-term potential, and a stronger future for both the candidate and the employer.</p>
+                    <p class="text-muted mb-3">We believe the right opportunity is not just about the job description; it is about fit, long-term potential, and a stronger future for both the candidate and the employer.</p>
                     <p class="text-muted mb-4">From identifying strong talent to connecting businesses with capable professionals, our process is shaped by market understanding, personalized guidance and a commitment to meaningful placement outcomes.</p>
                     <div class="d-flex flex-wrap gap-3">
                         <div class="d-flex align-items-center gap-2 text-dark fw-semibold">
@@ -376,7 +654,7 @@
             <div class="about-cta-banner text-white p-4 p-lg-5">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-8">
-                        <p class="text-uppercase fw-semibold small mb-2 text-white-50">Let’s grow together</p>
+                        <p class="text-uppercase fw-semibold small mb-2 text-white-50">Let's grow together</p>
                         <h2 class="fw-bold mb-2">Your next opportunity or your next great hire starts here.</h2>
                         <p class="text-white-50 mb-0">Whether you are searching for a role or hiring for your team, Career Grow Infotech helps make the next step clearer.</p>
                     </div>

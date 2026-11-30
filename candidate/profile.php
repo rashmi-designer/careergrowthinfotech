@@ -694,8 +694,8 @@ html[data-theme="dark"] .profile-wrapper .btn:focus-visible {
 .profile-actions-footer a.btn.btn-outline-secondary[href="change-password.php"]:hover,
 .profile-actions-footer a.btn.btn-outline-secondary[href="change-password.php"]:focus,
 .profile-actions-footer a.btn.btn-outline-secondary[href="change-password.php"]:active {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
+    background-color: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
     color: #ffffff !important;
 }
 
@@ -707,14 +707,14 @@ html[data-theme="dark"] .profile-wrapper .btn:focus-visible {
 .profile-actions-footer a.btn.btn-outline-secondary[href="dashboard.php"]:hover,
 .profile-actions-footer a.btn.btn-outline-secondary[href="dashboard.php"]:focus,
 .profile-actions-footer a.btn.btn-outline-secondary[href="dashboard.php"]:active {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
+    background-color: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
     color: #ffffff !important;
 }
 </style>
 
 <div class="profile-wrapper">
-    <main class="profile-container py-4">
+    <main class="profile-container py-4 candidate-panel">
         <!-- Profile Header -->
         <div class="profile-header">
             <div class="profile-header-top">

@@ -156,7 +156,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 }
 </style>
 
-<main class="password-container">
+<main class="password-container candidate-panel">
     <div class="password-section">
         <div class="password-heading">
             <i class="bi bi-shield-lock" aria-hidden="true"></i>

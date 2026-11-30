@@ -405,7 +405,7 @@ textarea.form-control {
 </style>
 
 <div class="edit-wrapper">
-    <main class="edit-container py-4">
+<main class="edit-container py-4 candidate-panel">
         <a href="profile.php" class="back-link">
             <i class="bi bi-arrow-left"></i> Back to Profile
         </a>

@@ -472,7 +472,7 @@ html[data-theme="dark"] .empty-state a.btn.btn-primary:focus {
 }
 </style>
 
-<main class="applications-container py-5">
+<main class="applications-container py-5 candidate-panel">
     <div class="applications-section">
         <?php if ($withdrawFlashMessage !== ''): ?>
             <div class="alert <?php echo $withdrawFlashType === 'danger' ? 'alert-danger' : 'alert-success'; ?> mb-3" role="alert" aria-live="polite">

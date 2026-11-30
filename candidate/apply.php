@@ -249,14 +249,14 @@ function formatDate(?string $value, string $fallback = 'N/A'): string {
 .apply-page a.btn.btn-outline-secondary[href^="../job-details.php?id="]:hover,
 .apply-page a.btn.btn-outline-secondary[href^="../job-details.php?id="]:focus,
 .apply-page a.btn.btn-outline-secondary[href^="../job-details.php?id="]:active {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
+    background-color: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
     color: #ffffff !important;
 }
 
 </style>
 
-<main class="apply-page">
+<main class="apply-page candidate-panel">
     <div class="apply-container">
         <?php if ($success): ?>
             <!-- Success State -->

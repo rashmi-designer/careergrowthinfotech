@@ -166,6 +166,21 @@ require_once __DIR__ . '/includes/navbar.php';
         box-shadow: var(--cg-shadow);
     }
 
+    .contact-location-map {
+        display: block;
+        width: 100%;
+        height: 230px;
+        border: 0;
+        border-radius: .85rem;
+        background: #eef4fb;
+    }
+
+    .contact-location-link {
+        color: var(--cg-primary);
+        text-decoration: none;
+    }
+    .contact-location-link:hover { color: #0b55bf; text-decoration: underline; }
+
     .contact-icon {
         width: 52px;
         height: 52px;
@@ -432,9 +447,19 @@ require_once __DIR__ . '/includes/navbar.php';
         box-shadow: 0 10px 20px rgba(10, 88, 202, .24);
         transform: translateY(-2px);
     }
-    .contact-cta .btn-outline-light { border-color: #0d6efd; color: #0a58ca; }
+    .contact-cta .btn-outline-light {
+        border-color: #0d6efd;
+        color: #0a58ca;
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
     .contact-cta .btn-outline-light:hover,
-    .contact-cta .btn-outline-light:focus { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+    .contact-cta .btn-outline-light:focus {
+        background: #0a58ca !important;
+        border-color: #0a58ca;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(10, 88, 202, .24);
+        transform: translateY(-2px);
+    }
 
     .contact-cta a[href="register.php"].btn.btn-outline-light {
         color: #ffffff !important;
@@ -462,9 +487,19 @@ require_once __DIR__ . '/includes/navbar.php';
         box-shadow: 0 10px 20px rgba(10, 88, 202, .24);
         transform: translateY(-2px);
     }
-    .contact-cta .btn-outline-light { border-color: #0d6efd; color: #0a58ca; }
+    .contact-cta .btn-outline-light {
+        border-color: #0d6efd;
+        color: #0a58ca;
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
     .contact-cta .btn-outline-light:hover,
-    .contact-cta .btn-outline-light:focus { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+    .contact-cta .btn-outline-light:focus {
+        background: #0a58ca !important;
+        border-color: #0a58ca;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(10, 88, 202, .24);
+        transform: translateY(-2px);
+    }
 
     /* Public/Candidate dark-mode polish for the Contact page only.
        Keeps light mode unchanged and follows the existing public theme variables. */
@@ -813,7 +848,7 @@ require_once __DIR__ . '/includes/navbar.php';
                     <div class="contact-card">
                         <div class="contact-icon"><i class="bi bi-envelope-fill" aria-hidden="true"></i></div>
                         <h4 class="fw-semibold mb-2">Email</h4>
-                        <p class="text-muted mb-0"><a href="mailto:info@careergrowinfotech.com" class="text-decoration-none">info@careergrowinfotech.com</a></p>
+                        <p class="text-muted mb-0"><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info%40careergrowinfotech.com" target="_blank" rel="noopener noreferrer" class="text-decoration-none">info@careergrowinfotech.com</a></p>
                     </div>
                 </div>
 
@@ -830,9 +865,26 @@ require_once __DIR__ . '/includes/navbar.php';
                         <div class="contact-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></div>
                         <h4 class="fw-semibold mb-2">Our locations</h4>
                         <ul class="list-unstyled text-muted mb-0">
-                            <li class="mb-2">Pune</li>
-                            <li class="mb-2">Chhatrapati Sambhajinagar</li>
+                            <li class="mb-2"><a class="contact-location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Bhosale%20Complex%2C%20Mahalunge%20Ingale%2C%20Pune%2C%20Maharashtra%20410501" target="_blank" rel="noopener noreferrer">Pune <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i></a></li>
+                            <li class="mb-2"><a class="contact-location-link" href="https://www.google.com/maps/search/?api=1&amp;query=RM%20295%2F06%2C%20Shivalay%20Chowk%2C%20MIDC%20Waluj%2C%20Chhatrapati%20Sambhajinagar%2C%20Maharashtra%20431136" target="_blank" rel="noopener noreferrer">Chhatrapati Sambhajinagar <i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i></a></li>
                         </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-2">
+                <div class="col-lg-6">
+                    <div class="contact-card">
+                        <h4 class="fw-semibold mb-3">Pune Office</h4>
+                        <iframe class="contact-location-map" title="Map to Pune office" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Bhosale%20Complex%2C%20Mahalunge%20Ingale%2C%20Pune%2C%20Maharashtra%20410501&amp;output=embed"></iframe>
+                        <a class="contact-location-link d-inline-block mt-3 fw-semibold" href="https://www.google.com/maps/search/?api=1&amp;query=Bhosale%20Complex%2C%20Mahalunge%20Ingale%2C%20Pune%2C%20Maharashtra%20410501" target="_blank" rel="noopener noreferrer">Open in Google Maps <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="contact-card">
+                        <h4 class="fw-semibold mb-3">Chhatrapati Sambhajinagar Office</h4>
+                        <iframe class="contact-location-map" title="Map to Chhatrapati Sambhajinagar office" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=RM%20295%2F06%2C%20Shivalay%20Chowk%2C%20MIDC%20Waluj%2C%20Chhatrapati%20Sambhajinagar%2C%20Maharashtra%20431136&amp;output=embed"></iframe>
+                        <a class="contact-location-link d-inline-block mt-3 fw-semibold" href="https://www.google.com/maps/search/?api=1&amp;query=RM%20295%2F06%2C%20Shivalay%20Chowk%2C%20MIDC%20Waluj%2C%20Chhatrapati%20Sambhajinagar%2C%20Maharashtra%20431136" target="_blank" rel="noopener noreferrer">Open in Google Maps <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </div>

@@ -224,10 +224,10 @@ if (strpos($scriptPath, '/admin/') !== false && !empty($_SESSION['user_role']) &
             <div class="col-lg-3 col-md-6">
                 <h6 class="footer-title">Contact</h6>
                 <ul class="list-unstyled footer-links">
-                    <li>Pune</li>
-                    <li>Chhatrapati Sambhajinagar</li>
+                    <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Bhosale%20Complex%2C%20Mahalunge%20Ingale%2C%20Pune%2C%20Maharashtra%20410501" target="_blank" rel="noopener noreferrer">Pune</a></li>
+                    <li><a href="https://www.google.com/maps/search/?api=1&amp;query=RM%20295%2F06%2C%20Shivalay%20Chowk%2C%20MIDC%20Waluj%2C%20Chhatrapati%20Sambhajinagar%2C%20Maharashtra%20431136" target="_blank" rel="noopener noreferrer">Chhatrapati Sambhajinagar</a></li>
                     <li><a href="tel:9850340340">+91 98503 40340</a></li>
-                    <li><a href="mailto:info@careergrowinfotech.com">info@careergrowinfotech.com</a></li>
+                    <li><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info%40careergrowinfotech.com" target="_blank" rel="noopener noreferrer">info@careergrowinfotech.com</a></li>
                     <li><a href="<?php echo htmlspecialchars($whatsappHref, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
                 </ul>
             </div>

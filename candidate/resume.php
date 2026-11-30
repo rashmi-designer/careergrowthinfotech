@@ -395,7 +395,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 </style>
 
 <div class="resume-wrapper">
-    <main class="resume-container py-4">
+    <main class="resume-container py-4 candidate-panel">
         <a href="profile.php" class="back-link">
             <i class="bi bi-arrow-left"></i> Back to Profile
         </a>

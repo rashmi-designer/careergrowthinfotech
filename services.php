@@ -1123,9 +1123,45 @@ require_once __DIR__ . '/includes/navbar.php';
             justify-content: center;
         }
     }
+
+    /* Keep every blue Services button's hover consistent with the hero Explore Jobs button. */
+    .services-page .btn-primary,
+    .services-page .btn-outline-primary,
+    .services-page .job-seeker-services .btn-outline-secondary {
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .services-page .btn-primary:hover,
+    .services-page .btn-primary:focus,
+    .services-page .btn-outline-primary:hover,
+    .services-page .btn-outline-primary:focus,
+    .services-page .job-seeker-services .btn-outline-secondary:hover,
+    .services-page .job-seeker-services .btn-outline-secondary:focus {
+        background-color: var(--cg-primary-dark) !important;
+        border-color: var(--cg-primary-dark) !important;
+        color: #ffffff !important;
+        box-shadow: 0 12px 24px rgba(13, 110, 253, 0.25);
+    }
+
+    .services-page .btn-primary:active,
+    .services-page .btn-outline-primary:active,
+    .services-page .job-seeker-services .btn-outline-secondary:active {
+        background-color: var(--cg-primary-dark) !important;
+        border-color: var(--cg-primary-dark) !important;
+        color: #ffffff !important;
+        box-shadow: 0 5px 12px rgba(8, 75, 177, 0.22);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .services-page .btn-primary,
+        .services-page .btn-outline-primary,
+        .services-page .job-seeker-services .btn-outline-secondary {
+            transition: none;
+        }
+    }
 </style>
 
-<main class="flex-grow-1">
+<main class="flex-grow-1 services-page">
 
     <!-- HERO -->
     <section class="svc-hero">

@@ -381,6 +381,7 @@ $conn->close();
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin active"><i class="bi bi-gear"></i> Settings</a>
                 <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <a href="team.php" class="nav-link-admin"><i class="bi bi-person-lines-fill"></i> Our Team</a>
                 <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
                 <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
                 <?php endif; ?>

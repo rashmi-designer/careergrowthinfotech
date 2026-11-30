@@ -185,7 +185,8 @@ $conn->close();
 .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:focus,
 .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:active {
     color: #ffffff !important;
-    border-color: #0d6efd !important;
+    background: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
 }
 
 /* Candidate Dashboard: style only the "Change Password" quick-action button
@@ -202,7 +203,8 @@ $conn->close();
 .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:focus,
 .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:active {
     color: #ffffff !important;
-    border-color: #0d6efd !important;
+    background: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
 }
 
 .app-list { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -328,7 +330,8 @@ html[data-theme="dark"] .profile-actions a.btn.btn-outline-secondary[href="chang
 html[data-theme="dark"] .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:focus,
 html[data-theme="dark"] .profile-actions a.btn.btn-outline-secondary[href="change-password.php"]:active {
     color: #ffffff !important;
-    border-color: #0d6efd !important;
+    background: var(--cg-primary-dark) !important;
+    border-color: var(--cg-primary-dark) !important;
 }
 
 @media (max-width: 768px) {
@@ -427,7 +430,7 @@ html[data-theme="dark"] .profile-actions a.btn.btn-outline-secondary[href="chang
 }
 </style>
 
-<main class="container py-5">
+<main class="container py-5 candidate-panel candidate-dashboard">
     <!-- Dashboard Header -->
     <div class="dashboard-header">
         <div class="dashboard-welcome">

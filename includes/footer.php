@@ -20,7 +20,7 @@ $whatsappHref = 'https://wa.me/919850340340?text=' . rawurlencode($whatsappMessa
 
 // If this is an authenticated admin page, render the admin-specific footer (UI-only)
 $scriptPath = $_SERVER['SCRIPT_NAME'] ?? '';
-if (strpos($scriptPath, '/admin/') !== false && !empty($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
+if (strpos($scriptPath, '/admin/') !== false && !empty($_SESSION['user_role']) && in_array($_SESSION['user_role'], ['admin', 'super_admin'], true)) {
     ?>
     <style>
         .admin-footer { background: #eef4fa; border-top: 1px solid #dbe6f1; padding: 0; box-shadow: 0 -8px 24px rgba(31, 54, 88, .04); }

@@ -461,7 +461,11 @@ $conn->close();
                 <a href="applicants.php" class="nav-link-admin"><i class="bi bi-people"></i> Applicants</a>
                 <a href="candidate-details.php" class="nav-link-admin"><i class="bi bi-person-badge"></i> Candidates</a>
                 <a href="contact-messages.php" class="nav-link-admin active"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
                 <a href="settings.php" class="nav-link-admin"><i class="bi bi-gear"></i> Settings</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-footer">

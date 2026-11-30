@@ -17,7 +17,7 @@ if (empty($_SESSION['user_id']) || empty($_SESSION['user_role']) || $_SESSION['u
     // Preserve the originally requested URI so users can be redirected back after login.
     $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
     $next = rawurlencode($requestUri);
-    if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
+    if (isset($_SESSION['user_role']) && in_array($_SESSION['user_role'], ['admin', 'super_admin'], true)) {
         header('Location: ../admin/login.php');
     } else {
         header('Location: ../login.php?next=' . $next);

@@ -12,7 +12,10 @@ require_once __DIR__ . '/../includes/header.php';
 
 $conn = getDbConnection();
 $adminId = (int)($_SESSION['user_id'] ?? 0);
-$adminRole = 'admin';
+$adminRole = (string)($_SESSION['user_role'] ?? 'admin');
+if (!in_array($adminRole, ['admin', 'super_admin'], true)) {
+    $adminRole = 'admin';
+}
 
 $admin = null;
 if ($adminId > 0) {
@@ -680,6 +683,10 @@ html[data-theme="dark"] .status-badge {
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin"><i class="bi bi-gear"></i> Settings</a>
                 <a href="profile.php" class="nav-link-admin active"><i class="bi bi-person-circle"></i> Profile</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="mt-auto pt-3 sidebar-footer">

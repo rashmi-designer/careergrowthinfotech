@@ -5,16 +5,18 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
+require_once __DIR__ . '/includes/job-categories.php';
 
 $pageTitle = 'Jobs - Career Grow Infotech';
 
 $conn = getDbConnection();
 
-$search = trim((string)($_GET['search'] ?? ''));
+$search = trim((string)($_GET['search'] ?? $_GET['keyword'] ?? ''));
 $jobTypeFilter = trim((string)($_GET['job_type'] ?? ''));
 $categoryFilter = trim((string)($_GET['category'] ?? ''));
 $locationFilter = trim((string)($_GET['location'] ?? ''));
 $experienceFilter = trim((string)($_GET['experience'] ?? ''));
+$salaryFilter = trim((string)($_GET['salary'] ?? ''));
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 6;
 $offset = ($page - 1) * $perPage;
@@ -23,6 +25,7 @@ $publicStatus = 'active';
 $jobTypes = [];
 $locations = [];
 $experiences = [];
+$categories = cg_job_category_names();
 
 $metaStmt = $conn->prepare("SELECT DISTINCT job_type FROM jobs WHERE LOWER(TRIM(status)) = LOWER(TRIM(?)) AND job_type IS NOT NULL AND job_type <> '' ORDER BY job_type ASC");
 if ($metaStmt) {
@@ -62,12 +65,39 @@ $params = [$publicStatus];
 $types = 's';
 
 if ($search !== '') {
-    $where[] = '(title LIKE ? OR location LIKE ? OR job_type LIKE ?)';
-    $like = '%' . $search . '%';
-    $params[] = $like;
-    $params[] = $like;
-    $params[] = $like;
-    $types .= 'sss';
+    $isMultiWord = preg_match('/\s/', $search) === 1;
+    if ($isMultiWord) {
+        $where[] = '(
+            LOWER(COALESCE(title, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(category, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(company, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(description, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(skills_required, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(location, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(job_type, \'\')) LIKE LOWER(?)
+        )';
+        $like = '%' . $search . '%';
+        for ($i = 0; $i < 7; $i++) {
+            $params[] = $like;
+        }
+        $types .= 'sssssss';
+    } else {
+        $where[] = '(
+            LOWER(COALESCE(title, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(category, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(company, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(description, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(skills_required, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(location, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(job_type, \'\')) REGEXP LOWER(?)
+        )';
+        $escapedSearch = preg_quote(strtolower($search), '/');
+        $keywordPattern = '(^|[^a-z0-9])' . $escapedSearch . '([^a-z0-9]|$)';
+        for ($i = 0; $i < 7; $i++) {
+            $params[] = $keywordPattern;
+        }
+        $types .= 'sssssss';
+    }
 }
 
 if ($jobTypeFilter !== '') {
@@ -92,6 +122,20 @@ if ($experienceFilter !== '') {
     $where[] = 'experience_level = ?';
     $params[] = $experienceFilter;
     $types .= 's';
+}
+
+if ($salaryFilter !== '') {
+    if ($salaryFilter === 'below_10') {
+        $where[] = '(salary_max IS NOT NULL AND salary_max < 10000)';
+    } elseif ($salaryFilter === '10_20') {
+        $where[] = '(salary_max IS NOT NULL AND salary_max >= 10000 AND salary_min < 20000)';
+    } elseif ($salaryFilter === '20_30') {
+        $where[] = '(salary_max IS NOT NULL AND salary_max >= 20000 AND salary_min < 30000)';
+    } elseif ($salaryFilter === '30_50') {
+        $where[] = '(salary_max IS NOT NULL AND salary_max >= 30000 AND salary_min < 50000)';
+    } elseif ($salaryFilter === '50_plus') {
+        $where[] = '(salary_min IS NOT NULL AND salary_min >= 50000)';
+    }
 }
 
 $whereSql = 'WHERE ' . implode(' AND ', $where);
@@ -174,7 +218,7 @@ if (!function_exists('cg_format_date')) {
     }
 }
 
-$hasFilters = $search !== '' || $jobTypeFilter !== '' || $locationFilter !== '' || $experienceFilter !== '' || $categoryFilter !== '';
+$hasFilters = $search !== '' || $jobTypeFilter !== '' || $locationFilter !== '' || $experienceFilter !== '' || $categoryFilter !== '' || $salaryFilter !== '';
 if ($categoryFilter !== '') {
     $emptyStateTitle = 'Didn\'t Find the Right Opportunity?';
     $emptyStateText = 'We couldn\'t find a job matching your search right now. Don\'t worry! Get in touch with our team, and we\'ll be happy to help you explore suitable career opportunities.';
@@ -623,7 +667,7 @@ if ($categoryFilter !== '') {
                 <form method="get" class="row g-3 align-items-center">
                     <div class="col-lg-3 col-md-6">
                         <label class="form-label visually-hidden" for="search">Search jobs</label>
-                        <input id="search" type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search by job title or location">
+                        <input id="search" type="text" name="search" class="form-control" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search title, company, skills, category or location">
                     </div>
                     <div class="col-lg-2 col-md-6">
                         <label class="form-label visually-hidden" for="jobType">Job type</label>
@@ -631,6 +675,15 @@ if ($categoryFilter !== '') {
                             <option value="">All job types</option>
                             <?php foreach ($jobTypes as $type): ?>
                                 <option value="<?php echo htmlspecialchars((string)$type, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $jobTypeFilter === (string)$type ? 'selected' : ''; ?>><?php echo htmlspecialchars((string)$type, ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label visually-hidden" for="category">Category</label>
+                        <select id="category" name="category" class="form-select">
+                            <option value="">All categories</option>
+                            <?php foreach ($categories as $category): ?>
+                                <option value="<?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $categoryFilter === $category ? 'selected' : ''; ?>><?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -732,8 +785,10 @@ if ($categoryFilter !== '') {
                             $queryString = http_build_query([
                                 'search' => $search,
                                 'job_type' => $jobTypeFilter,
+                                'category' => $categoryFilter,
                                 'location' => $locationFilter,
                                 'experience' => $experienceFilter,
+                                'salary' => $salaryFilter,
                             ]);
                             ?>
                             <?php if ($page > 1): ?>

@@ -39,22 +39,65 @@ $results = [
     'messages' => []
 ];
 
-// Search Jobs - search across title, company, location, job_type, experience_level
-$jobsSql = "SELECT id, title, company, location FROM jobs WHERE status = 'active' AND (title LIKE ? OR COALESCE(company, '') LIKE ? OR location LIKE ? OR job_type LIKE ? OR experience_level LIKE ?) LIMIT ?";
-$jobsStmt = $conn->prepare($jobsSql);
-if ($jobsStmt) {
-    $jobsStmt->bind_param('sssssi', $searchTerm, $searchTerm, $searchTerm, $searchTerm, $searchTerm, $limit);
-    $jobsStmt->execute();
-    $jobsResult = $jobsStmt->get_result();
-    while ($row = $jobsResult->fetch_assoc()) {
-        $results['jobs'][] = [
-            'id' => (int)$row['id'],
-            'title' => htmlspecialchars((string)$row['title'], ENT_QUOTES, 'UTF-8'),
-            'company' => htmlspecialchars((string)($row['company'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'),
-            'location' => htmlspecialchars((string)$row['location'], ENT_QUOTES, 'UTF-8'),
-        ];
+// Search Jobs - title, category, company, description, skills, location and employment type
+$isMultiWordJobQuery = preg_match('/\s/', $q) === 1;
+if ($isMultiWordJobQuery) {
+    $jobsSql = "SELECT id, title, company, location FROM jobs
+                WHERE LOWER(TRIM(status)) = 'active'
+                AND (
+                    LOWER(COALESCE(title, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(category, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(company, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(description, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(skills_required, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(location, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(job_type, '')) LIKE LOWER(?)
+                    OR LOWER(COALESCE(experience_level, '')) LIKE LOWER(?)
+                ) LIMIT ?";
+    $jobsStmt = $conn->prepare($jobsSql);
+    if ($jobsStmt) {
+        $jobsStmt->bind_param('ssssssssi', $searchTerm, $searchTerm, $searchTerm, $searchTerm, $searchTerm, $searchTerm, $searchTerm, $searchTerm, $limit);
+        $jobsStmt->execute();
+        $jobsResult = $jobsStmt->get_result();
+        while ($row = $jobsResult->fetch_assoc()) {
+            $results['jobs'][] = [
+                'id' => (int)$row['id'],
+                'title' => htmlspecialchars((string)$row['title'], ENT_QUOTES, 'UTF-8'),
+                'company' => htmlspecialchars((string)($row['company'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'),
+                'location' => htmlspecialchars((string)$row['location'], ENT_QUOTES, 'UTF-8'),
+            ];
+        }
+        $jobsStmt->close();
     }
-    $jobsStmt->close();
+} else {
+    $keywordPattern = '(^|[^a-z0-9])' . preg_quote(strtolower($q), '/') . '([^a-z0-9]|$)';
+    $jobsSql = "SELECT id, title, company, location FROM jobs
+                WHERE LOWER(TRIM(status)) = 'active'
+                AND (
+                    LOWER(COALESCE(title, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(category, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(company, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(description, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(skills_required, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(location, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(job_type, '')) REGEXP LOWER(?)
+                    OR LOWER(COALESCE(experience_level, '')) REGEXP LOWER(?)
+                ) LIMIT ?";
+    $jobsStmt = $conn->prepare($jobsSql);
+    if ($jobsStmt) {
+        $jobsStmt->bind_param('ssssssssi', $keywordPattern, $keywordPattern, $keywordPattern, $keywordPattern, $keywordPattern, $keywordPattern, $keywordPattern, $keywordPattern, $limit);
+        $jobsStmt->execute();
+        $jobsResult = $jobsStmt->get_result();
+        while ($row = $jobsResult->fetch_assoc()) {
+            $results['jobs'][] = [
+                'id' => (int)$row['id'],
+                'title' => htmlspecialchars((string)$row['title'], ENT_QUOTES, 'UTF-8'),
+                'company' => htmlspecialchars((string)($row['company'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'),
+                'location' => htmlspecialchars((string)$row['location'], ENT_QUOTES, 'UTF-8'),
+            ];
+        }
+        $jobsStmt->close();
+    }
 }
 
 // Search Candidates (Users with role='candidate')

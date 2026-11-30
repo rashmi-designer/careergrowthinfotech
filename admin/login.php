@@ -7,7 +7,8 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin-auth.php';
 
 // Redirect already authenticated admin
-if (!empty($_SESSION['user_id']) && !empty($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
+// Redirect only after confirming the existing session against the database.
+if (!empty($_SESSION['user_id']) && is_admin_authenticated()) {
     header('Location: dashboard.php');
     exit;
 }
@@ -37,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Invalid email or password.';
             } else {
                 // check role and status
-                if (($user['role'] ?? '') !== 'admin') {
+                if (!in_array(($user['role'] ?? ''), ['admin', 'super_admin'], true)) {
                     $errors[] = 'Invalid email or password.';
                 } elseif ((int)$user['status'] !== 1) {
                     $errors[] = 'Your account is currently inactive. Please contact the administrator.';

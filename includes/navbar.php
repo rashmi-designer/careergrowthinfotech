@@ -415,7 +415,7 @@ if ($isCandidateSession) {
                 <?php
                 $userRole = $_SESSION['user_role'] ?? '';
                 $isCandidate = !empty($_SESSION['user_id']) && $userRole === 'candidate';
-                $isAdmin = !empty($_SESSION['user_id']) && $userRole === 'admin';
+                $isAdmin = !empty($_SESSION['user_id']) && in_array($userRole, ['admin', 'super_admin'], true);
 
                 if ($isCandidate):
                     $userName = trim((string)($_SESSION['user_name'] ?? $_SESSION['user_email'] ?? ''));

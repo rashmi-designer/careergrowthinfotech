@@ -14,7 +14,10 @@ require_once __DIR__ . '/../includes/header.php';
 // in admin-header.php using localStorage
 $conn = getDbConnection();
 $adminId = (int)($_SESSION['user_id'] ?? 0);
-$adminRole = 'admin';
+$adminRole = (string)($_SESSION['user_role'] ?? 'admin');
+if (!in_array($adminRole, ['admin', 'super_admin'], true)) {
+    $adminRole = 'admin';
+}
 
 $admin = null;
 if ($adminId > 0) {
@@ -377,6 +380,10 @@ $conn->close();
                 <a href="candidate-details.php" class="nav-link-admin"><i class="bi bi-person-badge"></i> Candidates</a>
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin active"><i class="bi bi-gear"></i> Settings</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-footer">

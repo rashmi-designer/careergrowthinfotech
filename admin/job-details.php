@@ -21,7 +21,7 @@ if ($id <= 0) {
 
 $conn = getDbConnection();
 $job = null;
-$stmt = $conn->prepare('SELECT id, title, company, description, skills_required, location, job_type, experience_level, salary_min, salary_max, openings, last_date, status, created_at, updated_at FROM jobs WHERE id = ? LIMIT 1');
+$stmt = $conn->prepare('SELECT id, title, company, description, skills_required, location, job_type, category, experience_level, salary_min, salary_max, openings, last_date, status, created_at, updated_at FROM jobs WHERE id = ? LIMIT 1');
 if ($stmt) {
     $stmt->bind_param('i', $id);
     $stmt->execute();
@@ -420,6 +420,10 @@ function admin_badge(string $status): string
                 <a href="candidate-details.php" class="nav-link-admin"><i class="bi bi-person-badge"></i> Candidates</a>
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin"><i class="bi bi-gear"></i> Settings</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-footer">

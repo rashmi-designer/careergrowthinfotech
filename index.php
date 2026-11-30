@@ -39,7 +39,7 @@ require_once __DIR__ . '/includes/job-categories.php';
             .eyebrow::before { width: .45rem; height: .45rem; border-radius: 50%; background: #68b4ff; box-shadow: 0 0 0 4px rgba(104,180,255,.15); content: ''; }
             .slide h2 { max-width: 580px; font-size: clamp(2.1rem, 3.45vw, 3.7rem); line-height: 1.1; letter-spacing: -.035em; margin-top: 1.25rem; margin-bottom: 1rem; color: #fff; }
             .slide p.lead { max-width: 520px; color: rgba(240,247,255,.88); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.65; margin-bottom: 1.75rem; }
-            .slide .btn { min-width: 142px; margin-right: .55rem; padding: .78rem 1.15rem; border-radius: .75rem; font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+            .slide .btn { min-width: 142px; margin-right: .55rem; padding: .78rem 1.15rem; border-radius: .75rem; font-size: 1rem; line-height: 1.5; font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
             .slide .btn-primary { box-shadow: 0 12px 28px rgba(0, 92, 230, .32); }
             .slide .btn:hover { transform: translateY(-2px); }
             .slide .btn-outline-light { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.65); }

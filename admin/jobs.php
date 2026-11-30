@@ -4,6 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin-auth.php';
+require_once __DIR__ . '/../includes/job-categories.php';
 require_admin();
 
 if (empty($_SESSION['job_status_token'])) {
@@ -83,6 +84,7 @@ $kpis = [
 $q = trim((string)($_GET['q'] ?? ''));
 $statusFilter = trim((string)($_GET['status'] ?? ''));
 $jobTypeFilter = trim((string)($_GET['job_type'] ?? ''));
+$categoryFilter = trim((string)($_GET['category'] ?? ''));
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 10;
 $offset = ($page - 1) * $perPage;
@@ -92,11 +94,36 @@ $params = [];
 $types = '';
 
 if ($q !== '') {
-    $where[] = '(title LIKE ? OR location LIKE ?)';
-    $like = '%' . $q . '%';
-    $params[] = $like;
-    $params[] = $like;
-    $types .= 'ss';
+    $isMultiWord = preg_match('/\s/', $q) === 1;
+    $params = $params ?? [];
+    $types = $types ?? '';
+    if ($isMultiWord) {
+        $where[] = '(
+            LOWER(COALESCE(j.title, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.category, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.company, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.description, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.skills_required, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.location, \'\')) LIKE LOWER(?)
+            OR LOWER(COALESCE(j.job_type, \'\')) LIKE LOWER(?)
+        )';
+        $like = '%' . $q . '%';
+        for ($i = 0; $i < 7; $i++) $params[] = $like;
+        $types .= 'sssssss';
+    } else {
+        $where[] = '(
+            LOWER(COALESCE(j.title, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.category, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.company, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.description, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.skills_required, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.location, \'\')) REGEXP LOWER(?)
+            OR LOWER(COALESCE(j.job_type, \'\')) REGEXP LOWER(?)
+        )';
+        $keywordPattern = '(^|[^a-z0-9])' . preg_quote(strtolower($q), '/') . '([^a-z0-9]|$)';
+        for ($i = 0; $i < 7; $i++) $params[] = $keywordPattern;
+        $types .= 'sssssss';
+    }
 }
 
 if ($statusFilter !== '') {
@@ -108,6 +135,12 @@ if ($statusFilter !== '') {
 if ($jobTypeFilter !== '') {
     $where[] = 'job_type = ?';
     $params[] = $jobTypeFilter;
+    $types .= 's';
+}
+
+if ($categoryFilter !== '' && cg_is_valid_job_category($categoryFilter)) {
+    $where[] = 'category = ?';
+    $params[] = $categoryFilter;
     $types .= 's';
 }
 
@@ -129,7 +162,7 @@ if ($countStmt) {
 
 $totalPages = max(1, (int)ceil($totalJobs / $perPage));
 
-$sql = "SELECT j.id, j.title, j.company, j.location, j.job_type, j.experience_level, j.openings, j.status, j.created_at, COUNT(a.id) AS app_count
+$sql = "SELECT j.id, j.title, j.company, j.category, j.location, j.job_type, j.experience_level, j.openings, j.status, j.created_at, COUNT(a.id) AS app_count
         FROM jobs j
         LEFT JOIN applications a ON a.job_id = j.id
         $whereSql
@@ -807,6 +840,10 @@ $conn->close();
                 <a href="candidate-details.php" class="nav-link-admin"><i class="bi bi-person-badge"></i> Candidates</a>
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin"><i class="bi bi-gear"></i> Settings</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-footer">
@@ -889,13 +926,20 @@ $conn->close();
                 <form method="get" class="toolbar-row">
                     <div class="search-wrap">
                         <i class="bi bi-search"></i>
-                        <input type="text" name="q" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" class="form-control" placeholder="Search by job title or location">
+                        <input type="text" name="q" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" class="form-control" placeholder="Search title, company, skills, category or location">
                     </div>
 
                     <select name="status" class="form-select" aria-label="Filter by status">
                         <option value="">Status</option>
                         <option value="active" <?php if ($statusFilter === 'active') echo 'selected'; ?>>Active</option>
                         <option value="inactive" <?php if ($statusFilter === 'inactive') echo 'selected'; ?>>Inactive</option>
+                    </select>
+
+                    <select name="category" class="form-select" aria-label="Filter by category">
+                        <option value="">Category</option>
+                        <?php foreach (cg_job_category_names() as $categoryOption): ?>
+                            <option value="<?php echo htmlspecialchars($categoryOption, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $categoryFilter === $categoryOption ? 'selected' : ''; ?>><?php echo htmlspecialchars($categoryOption, ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
                     </select>
 
                     <select name="job_type" class="form-select" aria-label="Filter by job type">
@@ -935,6 +979,7 @@ $conn->close();
                                 <tr>
                                     <th>Job Title</th>
                                     <th>Company</th>
+                                    <th>Category</th>
                                     <th>Location</th>
                                     <th>Job Type</th>
                                     <th>Status</th>
@@ -958,6 +1003,7 @@ $conn->close();
                                             </div>
                                         </td>
                                         <td><?php echo htmlspecialchars($companyDisplay, ENT_QUOTES, 'UTF-8'); ?></td>
+                                        <td><?php echo htmlspecialchars((string)($job['category'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars((string)($job['location'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars((string)($job['job_type'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td>

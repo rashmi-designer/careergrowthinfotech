@@ -27,7 +27,7 @@ $salaryText = 'Not disclosed';
 
 if ($jobId > 0) {
     $publicStatus = 'active';
-    $stmt = $conn->prepare("SELECT id, title, company, description, skills_required, location, job_type, experience_level, salary_min, salary_max, openings, last_date, status, created_at FROM jobs WHERE id = ? AND LOWER(TRIM(status)) = LOWER(TRIM(?)) LIMIT 1");
+    $stmt = $conn->prepare("SELECT id, title, company, description, skills_required, location, job_type, category, experience_level, salary_min, salary_max, openings, last_date, status, created_at FROM jobs WHERE id = ? AND LOWER(TRIM(status)) = LOWER(TRIM(?)) LIMIT 1");
     if ($stmt) {
         $stmt->bind_param('is', $jobId, $publicStatus);
         $stmt->execute();
@@ -566,6 +566,7 @@ if (!function_exists('cg_render_safe_text')) {
                                     <h4>Quick Info</h4>
                                     <ul class="quick-list">
                                         <li><strong>Location</strong><span><?php echo htmlspecialchars((string)($job['location'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'); ?></span></li>
+                                        <li><strong>Category</strong><span><?php echo htmlspecialchars((string)($job['category'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'); ?></span></li>
                                         <li><strong>Type</strong><span><?php echo htmlspecialchars((string)($job['job_type'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'); ?></span></li>
                                         <li><strong>Experience</strong><span><?php echo htmlspecialchars((string)($job['experience_level'] ?? 'N/A'), ENT_QUOTES, 'UTF-8'); ?></span></li>
                                         <li><strong>Openings</strong><span><?php echo (int)($job['openings'] ?? 0); ?></span></li>

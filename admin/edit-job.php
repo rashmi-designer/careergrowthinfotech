@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin-auth.php';
+require_once __DIR__ . '/../includes/job-categories.php'; // Load job categories
 require_admin();
 
 $pageTitle = 'Edit Job - Admin';
@@ -86,11 +87,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($fields['location'] === '') { $errors[] = 'Location is required.'; }
     if ($fields['job_type'] === '') { $errors[] = 'Job type is required.'; }
     if ($fields['category'] === '') { $errors[] = 'Category is required.'; }
+    elseif (!cg_is_valid_job_category($fields['category'])) { $errors[] = 'Please select a valid job category.'; }
     if ($fields['experience_level'] === '') { $errors[] = 'Experience level is required.'; }
     if ($fields['openings'] === '' || !ctype_digit($fields['openings'])) { $errors[] = 'Vacancies must be a number.'; }
     // Validate status against expected values
     $allowedStatuses = ['active', 'inactive'];
     if (!in_array($fields['status'], $allowedStatuses, true)) { $errors[] = 'Invalid status selected.'; }
+
+    // Validate category against centralized list
+    $validCategories = array_column($jobCategories, 'slug');
+    if (!in_array($fields['category'], $validCategories, true)) {
+        $errors[] = 'Selected category is not valid.';
+    }
 
     if (empty($errors)) {
         $conn = getDbConnection();
@@ -284,8 +292,8 @@ html[data-theme="dark"] .btn-outline-secondary:active {
                     <label class="form-label">Category <span class="required">*</span></label>
                     <select name="category" class="form-select" required>
                         <option value="">Select category</option>
-                        <?php $cats = ['IT & Software','Sales & Marketing','Human Resources','Finance & Accounting','Engineering','Customer Support','Operations & Management','Other Opportunities']; foreach($cats as $c): ?>
-                            <option value="<?php echo htmlspecialchars($c,ENT_QUOTES,'UTF-8'); ?>" <?php if ($fields['category']===$c) echo 'selected'; ?>><?php echo htmlspecialchars($c,ENT_QUOTES,'UTF-8'); ?></option>
+                        <?php foreach (cg_job_category_names() as $c): ?>
+                            <option value="<?php echo htmlspecialchars($c['slug'],ENT_QUOTES,'UTF-8'); ?>" <?php if ($fields['category']===$c['slug']) echo 'selected'; ?>><?php echo htmlspecialchars($c['name'],ENT_QUOTES,'UTF-8'); ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>

@@ -151,7 +151,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $conn->commit();
                 $successMessage = 'Your password has been reset successfully.';
                 $resetTokenValid = false;
-                $loginRoute = ($freshResetRecord['role'] ?? '') === 'admin' ? 'admin/login.php' : 'login.php';
+                $resetSuccessRole = (string)($freshResetRecord['role'] ?? '');
+                $loginRoute = in_array($resetSuccessRole, ['admin', 'super_admin'], true) ? 'admin/login.php' : 'login.php';
             } catch (Throwable $e) {
                 if ($conn->in_transaction) {
                     $conn->rollback();
@@ -176,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         if ($resetRecord !== null) {
             $resetTokenValid = true;
             $resetUserRole = (string)($resetRecord['role'] ?? '');
-            $loginRoute = $resetUserRole === 'admin' ? 'admin/login.php' : 'login.php';
+            $loginRoute = in_array($resetUserRole, ['admin', 'super_admin'], true) ? 'admin/login.php' : 'login.php';
         }
     }
 }

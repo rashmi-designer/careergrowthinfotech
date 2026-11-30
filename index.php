@@ -2,6 +2,7 @@
 $pageTitle = 'Where Talent Meets Opportunities - Career Grow Infotech';
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
+require_once __DIR__ . '/includes/job-categories.php';
 ?>
 
 <main>
@@ -797,6 +798,42 @@ require_once __DIR__ . '/includes/navbar.php';
                         </div>
                     </a>
                 </div>
+
+                <!-- New Categories -->
+                <?php
+                $newCategoryNames = [
+                    'Data Science & Analytics',
+                    'Digital Marketing',
+                    'Business Analyst',
+                    'Banking & Insurance',
+                    'Healthcare & Medical',
+                    'Logistics & Supply Chain',
+                    'Education & Training',
+                    'Design & Creative',
+                    'Legal & Compliance',
+                    'Architecture & Construction',
+                ];
+                $categoryDefinitions = cg_job_categories();
+                foreach ($newCategoryNames as $categoryIndex => $categoryName):
+                    $categoryMeta = $categoryDefinitions[$categoryName];
+                ?>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="jobs.php?category=<?php echo rawurlencode($categoryName); ?>" class="text-decoration-none">
+                        <div class="card category-card h-100 p-3 reveal" data-index="<?php echo 8 + (int)$categoryIndex; ?>">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="cat-icon bg-soft rounded p-2 d-flex align-items-center justify-content-center">
+                                    <i class="bi <?php echo htmlspecialchars($categoryMeta['icon'], ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-1"><?php echo htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8'); ?></h5>
+                                    <p class="small text-muted mb-2"><?php echo htmlspecialchars($categoryMeta['description'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <span class="small fw-semibold text-primary">View Jobs <i class="bi bi-arrow-right ms-1"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <?php endforeach; ?>
             </div>
         </div>
 
@@ -1451,6 +1488,97 @@ require_once __DIR__ . '/includes/navbar.php';
             })();
         </script>
     </section>
+
+    <!-- Testimonials Section -->
+    <?php
+    $publishedTestimonials = [];
+    try {
+        require_once __DIR__ . '/includes/db.php';
+        $testimonialDb = getDbConnection();
+        $publishedStatus = 'published';
+        $testimonialStmt = $testimonialDb->prepare("SELECT id, candidate_name, candidate_photo, designation, company_name, rating, feedback, display_order FROM testimonials WHERE status = ? ORDER BY display_order ASC, created_at DESC, id DESC");
+        if ($testimonialStmt) {
+            $testimonialStmt->bind_param('s', $publishedStatus);
+            $testimonialStmt->execute();
+            $testimonialResult = $testimonialStmt->get_result();
+            while ($testimonial = $testimonialResult->fetch_assoc()) {
+                $publishedTestimonials[] = $testimonial;
+            }
+            $testimonialStmt->close();
+        }
+        $testimonialDb->close();
+    } catch (Throwable $testimonialError) {
+        error_log('DB error (published testimonials): ' . $testimonialError->getMessage());
+        $publishedTestimonials = [];
+    }
+    ?>
+
+    <?php if (!empty($publishedTestimonials)): ?>
+        <link rel="stylesheet" href="assets/css/testimonials.css">
+        <section class="testimonial-section py-5" aria-labelledby="testimonialHeading">
+            <div class="container">
+                <div class="text-center testimonial-heading mb-4">
+                    <p class="text-uppercase text-primary fw-semibold mb-2">CANDIDATE STORIES</p>
+                    <h2 id="testimonialHeading" class="fw-bold mb-2">Success Stories That Inspire</h2>
+                    <p class="text-muted mb-0">Hear from professionals who moved forward with Career Grow Infotech.</p>
+                </div>
+
+                <div class="testimonial-slider" id="testimonialSlider">
+                    <div class="testimonial-viewport">
+                        <div class="testimonial-track" role="region" aria-label="Published testimonials">
+                            <?php foreach ($publishedTestimonials as $index => $testimonial):
+                                $candidateName = (string)$testimonial['candidate_name'];
+                                $photo = trim((string)($testimonial['candidate_photo'] ?? ''));
+                                $safeFilename = $photo !== '' ? basename($photo) : '';
+                                $photoPath = '';
+                                if ($safeFilename !== '' && $safeFilename === $photo) {
+                                    $candidatePhotoFile = __DIR__ . '/uploads/testimonials/' . $safeFilename;
+                                    if (is_file($candidatePhotoFile)) {
+                                        $photoPath = 'uploads/testimonials/' . rawurlencode($safeFilename);
+                                    }
+                                }
+                                $initial = function_exists('mb_substr') ? mb_substr($candidateName, 0, 1, 'UTF-8') : substr($candidateName, 0, 1);
+                                $initial = function_exists('mb_strtoupper') ? mb_strtoupper((string)$initial, 'UTF-8') : strtoupper((string)$initial);
+                                $designation = trim((string)($testimonial['designation'] ?? ''));
+                                $company = trim((string)($testimonial['company_name'] ?? ''));
+                                $rating = max(0, min(5, (int)$testimonial['rating']));
+                                $feedback = htmlspecialchars((string)$testimonial['feedback'], ENT_QUOTES, 'UTF-8');
+                                $feedback = preg_replace('/\*\*(.*?)\*\*/s', '<strong>$1</strong>', $feedback);
+                            ?>
+                                <article class="testimonial-card <?php echo $index === 0 ? 'active' : ''; ?>" data-slide="<?php echo $index; ?>" aria-hidden="<?php echo $index === 0 ? 'false' : 'true'; ?>">
+                                    <?php if ($photoPath !== ''): ?>
+                                        <img class="testimonial-photo" src="<?php echo htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($candidateName, ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+                                    <?php else: ?>
+                                        <span class="testimonial-photo-fallback" aria-hidden="true"><?php echo htmlspecialchars($initial, ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php endif; ?>
+                                    <div class="testimonial-stars" aria-label="<?php echo $rating; ?> out of 5 stars">
+                                        <?php for ($star = 1; $star <= 5; $star++): ?>
+                                            <i class="bi <?php echo $star <= $rating ? 'bi-star-fill' : 'bi-star'; ?>" aria-hidden="true"></i>
+                                        <?php endfor; ?>
+                                    </div>
+                                    <blockquote class="testimonial-feedback mb-0"><?php echo $feedback; ?></blockquote>
+                                    <h3 class="testimonial-name"><?php echo htmlspecialchars($candidateName, ENT_QUOTES, 'UTF-8'); ?></h3>
+                                    <?php if ($designation !== '' || $company !== ''): ?>
+                                        <div class="testimonial-role"><?php echo htmlspecialchars($designation, ENT_QUOTES, 'UTF-8'); ?><?php if ($designation !== '' && $company !== ''): ?> · <?php endif; ?><?php echo htmlspecialchars($company, ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php endif; ?>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <button type="button" class="testimonial-arrow testimonial-prev" aria-label="Previous testimonial"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" class="testimonial-arrow testimonial-next" aria-label="Next testimonial"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+
+                    <div class="testimonial-dots" aria-label="Testimonial pagination">
+                        <?php foreach ($publishedTestimonials as $index => $testimonial): ?>
+                            <button type="button" class="testimonial-dot <?php echo $index === 0 ? 'active' : ''; ?>" data-dot="<?php echo $index; ?>" aria-label="Show testimonial <?php echo $index + 1; ?>" aria-current="<?php echo $index === 0 ? 'true' : 'false'; ?>"></button>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+            <script src="assets/js/testimonials.js"></script>
+        </section>
+    <?php endif; ?>
 
     <section class="final-cta-section py-5">
         <div class="container">

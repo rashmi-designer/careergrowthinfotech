@@ -7,6 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin-auth.php';
+require_once __DIR__ . '/../includes/job-categories.php';
 require_admin();
 
 $pageTitle = 'Add New Job - Admin';
@@ -54,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($fields['location'] === '') { $errors[] = 'Location is required.'; }
     if ($fields['job_type'] === '') { $errors[] = 'Job type is required.'; }
     if ($fields['category'] === '') { $errors[] = 'Category is required.'; }
+    elseif (!cg_is_valid_job_category($fields['category'])) { $errors[] = 'Please select a valid job category.'; }
     if ($fields['experience_level'] === '') { $errors[] = 'Experience level is required.'; }
     if ($fields['openings'] === '' || !ctype_digit($fields['openings'])) { $errors[] = 'Vacancies must be a number.'; }
     if ($fields['status'] === '') { $errors[] = 'Status is required.'; }
@@ -185,6 +187,10 @@ function val(array $fields, string $key): string { return htmlspecialchars($fiel
                 <a href="candidate-details.php" class="nav-link-admin"><i class="bi bi-person-badge"></i> Candidates</a>
                 <a href="contact-messages.php" class="nav-link-admin"><i class="bi bi-envelope-paper"></i> Contact Messages</a>
                 <a href="settings.php" class="nav-link-admin"><i class="bi bi-gear"></i> Settings</a>
+                <a href="testimonials.php" class="nav-link-admin"><i class="bi bi-chat-square-quote"></i> Testimonials</a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'super_admin'): ?>
+                <a href="admin-management.php" class="nav-link-admin"><i class="bi bi-person-gear"></i> Admin Management</a>
+                <?php endif; ?>
             </nav>
 
             <div class="sidebar-footer">
@@ -249,7 +255,7 @@ function val(array $fields, string $key): string { return htmlspecialchars($fiel
                     <label class="form-label">Category <span class="required">*</span></label>
                     <select name="category" class="form-select" required>
                         <option value="">Select category</option>
-                        <?php $cats = ['IT & Software','Sales & Marketing','Human Resources','Finance & Accounting','Engineering','Customer Support','Operations & Management','Other Opportunities']; foreach($cats as $c): ?>
+                        <?php foreach (cg_job_category_names() as $c): ?>
                             <option value="<?php echo htmlspecialchars($c,ENT_QUOTES,'UTF-8'); ?>" <?php if ($fields['category']===$c) echo 'selected'; ?>><?php echo htmlspecialchars($c,ENT_QUOTES,'UTF-8'); ?></option>
                         <?php endforeach; ?>
                     </select>

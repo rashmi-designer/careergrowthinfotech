@@ -2,8 +2,16 @@
 <?php
 require_once __DIR__ . '/includes/db.php';
 $teamConnection = getDbConnection();
-$teamResult = $teamConnection->query('SELECT name, designation, photo, bio FROM team_members WHERE is_active = 1 AND is_ceo = 0 ORDER BY display_order ASC, id ASC');
-$teamMembers = $teamResult ? $teamResult->fetch_all(MYSQLI_ASSOC) : [];
+$ceoResult = $teamConnection->query('SELECT name, designation, photo, bio FROM team_members WHERE is_active = 1 AND is_ceo = 1 ORDER BY display_order ASC, id ASC LIMIT 1');
+$ceoMember = $ceoResult ? $ceoResult->fetch_assoc() : null;
+$teamStmt = $teamConnection->prepare('SELECT name, designation, photo, bio FROM team_members WHERE is_active = 1 AND is_ceo = 0 ORDER BY display_order ASC, id ASC');
+$teamMembers = [];
+if ($teamStmt) {
+    $teamStmt->execute();
+    $teamRows = $teamStmt->get_result();
+    $teamMembers = $teamRows ? $teamRows->fetch_all(MYSQLI_ASSOC) : [];
+    $teamStmt->close();
+}
 $teamConnection->close();
 require_once __DIR__ . '/includes/navbar.php';
 ?>
@@ -569,12 +577,22 @@ require_once __DIR__ . '/includes/navbar.php';
                 <p class="text-muted mb-0">A committed team helping people and businesses move forward.</p>
             </div>
 
+            <?php if ($ceoMember): ?>
             <div class="about-team-card about-team-card--ceo mb-4 mb-lg-5">
-                <div class="about-team-avatar" aria-hidden="true"><i class="bi bi-person-circle"></i></div>
-                <h3 class="h4 fw-bold mb-3">Deepak Dhurekar</h3>
-                <p class="text-uppercase text-primary fw-semibold small mb-3">Chief Executive Officer</p>
-                <p class="text-muted mb-0">&ldquo;Our vision is to open doors to brighter careers and stronger communities. Our mission is to connect every person with meaningful opportunity, guided by integrity, empathy and a belief in shared growth.&rdquo;</p>
+                <div class="about-team-avatar" aria-hidden="true">
+                    <?php if (!empty($ceoMember['photo'])): ?>
+                        <img src="uploads/team/<?php echo htmlspecialchars(basename((string)$ceoMember['photo']), ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars((string)$ceoMember['name'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php else: ?>
+                        <i class="bi bi-person-circle"></i>
+                    <?php endif; ?>
+                </div>
+                <h3 class="h4 fw-bold mb-3"><?php echo htmlspecialchars((string)$ceoMember['name'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                <p class="text-uppercase text-primary fw-semibold small mb-3"><?php echo htmlspecialchars((string)$ceoMember['designation'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <?php if (!empty($ceoMember['bio'])): ?>
+                    <p class="text-muted mb-0"><?php echo nl2br(htmlspecialchars((string)$ceoMember['bio'], ENT_QUOTES, 'UTF-8')); ?></p>
+                <?php endif; ?>
             </div>
+            <?php endif; ?>
 
             <div class="row g-3 g-lg-4 about-team-grid">
                 <?php foreach ($teamMembers as $teamMember): ?>

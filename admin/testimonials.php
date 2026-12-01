@@ -172,6 +172,17 @@ function e(string $value): string {
 .testimonial-admin .status-unpublished { color:#8a4a4a; background:#fdeaea; }
 .testimonial-admin .action-row { display:flex; flex-wrap:wrap; gap:5px; }
 .testimonial-admin .action-row .btn { width:34px; height:34px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.testimonial-admin .action-row .testimonial-edit-btn { color:#fff; border-color:#2563eb; background:#2563eb; }
+.testimonial-admin .action-row .testimonial-edit-btn i { width:1em; height:1em; display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:.875rem; color:inherit; opacity:1; transform:none; }
+.testimonial-admin .action-row .testimonial-edit-btn:hover,
+.testimonial-admin .action-row .testimonial-edit-btn:focus,
+.testimonial-admin .action-row .testimonial-edit-btn:active,
+.testimonial-admin .action-row .testimonial-edit-btn:focus-visible { color:#fff; border-color:#1748af; background:#1748af; box-shadow:0 0 0 3px rgba(37,99,235,.18); }
+.testimonial-admin .action-row .testimonial-edit-btn i,
+.testimonial-admin .action-row .testimonial-edit-btn:hover i,
+.testimonial-admin .action-row .testimonial-edit-btn:focus i,
+.testimonial-admin .action-row .testimonial-edit-btn:active i,
+.testimonial-admin .action-row .testimonial-edit-btn:focus-visible i { color:#fff; opacity:1; transform:none; }
 .testimonial-admin .table-card { overflow:hidden; }
 .testimonial-admin .table { margin:0; }
 .testimonial-admin .table th { color:#77849a; background:#fbfdff; font-size:.72rem; text-transform:uppercase; }
@@ -280,7 +291,7 @@ html[data-theme="dark"] .testimonial-admin .filter-link { color:#cbd5e1; border-
                             <td>
                                 <div class="action-row justify-content-end">
                                     <a class="btn btn-outline-info" href="testimonial-preview.php?id=<?php echo (int)$testimonial['id']; ?>" title="Preview" aria-label="Preview testimonial"><i class="bi bi-eye"></i></a>
-                                    <a class="btn btn-outline-primary" href="testimonial-form.php?id=<?php echo (int)$testimonial['id']; ?>" title="Edit" aria-label="Edit testimonial"><i class="bi bi-pencil"></i></a>
+                                    <a class="btn btn-outline-primary testimonial-edit-btn" href="testimonial-form.php?id=<?php echo (int)$testimonial['id']; ?>" title="Edit" aria-label="Edit testimonial"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     <?php if ($testimonial['status'] !== 'published'): ?>
                                         <form method="post" class="d-inline"><input type="hidden" name="testimonial_action_token" value="<?php echo e($_SESSION['testimonial_action_token']); ?>"><input type="hidden" name="id" value="<?php echo (int)$testimonial['id']; ?>"><input type="hidden" name="action" value="publish"><button class="btn btn-outline-success" type="submit" title="Publish" aria-label="Publish testimonial"><i class="bi bi-check-circle"></i></button></form>
                                     <?php else: ?>

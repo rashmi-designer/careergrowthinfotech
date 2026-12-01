@@ -163,7 +163,7 @@ if (strpos($scriptPath, '/admin/') !== false && !empty($_SESSION['user_role']) &
                         </a>
                         <div class="copyright">
                             <div>© 2026 Career Grow Infotech Pvt. Ltd.</div>
-                            <div class="small-muted">|All rights reserved</div>
+                            <div class="small-muted">All rights reserved</div>
                         </div>
                     </div>
 

@@ -175,6 +175,8 @@
 }
 .testimonial-stars i { filter: drop-shadow(0 3px 5px rgba(245, 158, 11, .12)); }
 .testimonial-card.active .testimonial-stars { animation: testimonialContentIn .50s .12s ease both; }
+blockquote.testimonial-feedback,
+.testimonial-card .testimonial-feedback,
 .testimonial-feedback {
     max-width: 610px;
     min-height: 118px;
@@ -185,7 +187,21 @@
     line-height: 1.72;
     overflow-wrap: anywhere;
     overflow-y: auto;
-    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+blockquote.testimonial-feedback::-webkit-scrollbar,
+.testimonial-card .testimonial-feedback::-webkit-scrollbar,
+.testimonial-feedback::-webkit-scrollbar,
+.testimonial-feedback::-webkit-scrollbar-track,
+.testimonial-feedback::-webkit-scrollbar-thumb {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
 }
 .testimonial-feedback strong { color: #17365f; }
 .testimonial-card.active .testimonial-feedback { animation: testimonialContentIn .55s .16s ease both; }
@@ -288,7 +304,8 @@ html[data-theme="dark"] .testimonial-arrow { background:rgba(23,34,53,.94); bord
     .testimonial-photo,.testimonial-photo-fallback{width:68px;height:68px;flex-basis:68px}
     .testimonial-photo-fallback{font-size:1.45rem;border-width:4px}
     .testimonial-stars{margin-top:10px;font-size:.92rem}
-    .testimonial-feedback{min-height:0;max-height:118px;margin:8px auto 10px;font-size:.90rem;line-height:1.62}
+    .testimonial-feedback{min-height:0;max-height:118px;margin:8px auto 10px;font-size:.90rem;line-height:1.62;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:none;-ms-overflow-style:none}
+    .testimonial-feedback::-webkit-scrollbar{display:none;width:0;height:0}
     .testimonial-name{font-size:1rem}
     .testimonial-role{max-width:240px;margin-inline:auto;font-size:.82rem;line-height:1.45}
     .testimonial-arrow{top:auto;bottom:-58px;width:42px;height:42px;transform:none}

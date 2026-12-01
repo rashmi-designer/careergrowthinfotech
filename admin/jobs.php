@@ -588,14 +588,16 @@ $conn->close();
 
 .table-actions {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
     gap: 0.35rem;
     white-space: nowrap;
 }
 
 .table-actions > form {
     flex: 0 0 auto;
+    display: flex;
 }
 
 .table-actions .btn {
@@ -984,7 +986,6 @@ $conn->close();
                                     <th>Job Type</th>
                                     <th>Status</th>
                                     <th>Posted</th>
-                                    <th class="text-end">Applications</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
@@ -1011,10 +1012,9 @@ $conn->close();
                                             <span class="badge-status <?php echo ($status === 'active') ? 'active' : 'inactive'; ?>"><?php echo htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8'); ?></span>
                                         </td>
                                         <td><?php echo htmlspecialchars((string)($job['created_at'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td class="text-end"><?php echo htmlspecialchars((string)($job['app_count'] ?? 0), ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td class="text-end">
                                             <div class="table-actions">
-                                                <form method="post" action="jobs.php" style="display: inline;">
+                                                <form method="post" action="jobs.php">
                                                     <input type="hidden" name="action" value="toggle_job_status">
                                                     <input type="hidden" name="job_status_token" value="<?php echo htmlspecialchars($_SESSION['job_status_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                                     <input type="hidden" name="job_id" value="<?php echo (int)($job['id'] ?? 0); ?>">

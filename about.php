@@ -208,13 +208,16 @@ require_once __DIR__ . '/includes/navbar.php';
     .about-team-avatar--gold { --avatar-icon: #c18a1e; }
 
     .about-team-card--ceo {
-        width: min(100%, 800px);
-        margin: 0 auto;
-        padding: 2.5rem 2rem;
-        background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(236,245,255,0.96));
-        border-color: #cfe2ff;
-        box-shadow: 0 18px 44px rgba(35, 91, 164, 0.12);
-    }
+    width: min(100%, 800px);
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(236,245,255,0.96));
+    border-color: #cfe2ff;
+    box-shadow: 0 18px 44px rgba(35, 91, 164, 0.12);
+}
 
     .about-team-card--ceo::before {
         width: 8rem;

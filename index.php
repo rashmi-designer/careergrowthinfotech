@@ -823,6 +823,7 @@ require_once __DIR__ . '/includes/job-categories.php';
                     'Design & Creative',
                     'Legal & Compliance',
                     'Architecture & Construction',
+                    'Food & FMCG',
                 ];
                 $categoryDefinitions = cg_job_categories();
                 foreach ($newCategoryNames as $categoryIndex => $categoryName):
@@ -939,6 +940,12 @@ require_once __DIR__ . '/includes/job-categories.php';
                                     <div class="text-muted small mb-2">
                                         <i class="bi bi-building me-1"></i><?php echo htmlspecialchars(!empty($job['company']) ? $job['company'] : 'Career Grow Infotech', ENT_QUOTES, 'UTF-8'); ?>
                                     </div>
+
+                                    <?php if (!empty($job['category'])): ?>
+                                        <div class="text-muted small mb-2">
+                                            <i class="bi bi-grid me-1"></i><?php echo htmlspecialchars($job['category'], ENT_QUOTES, 'UTF-8'); ?>
+                                        </div>
+                                    <?php endif; ?>
 
                                     <?php
                                     $min = isset($job['salary_min']) ? (float)$job['salary_min'] : 0;
@@ -1227,7 +1234,7 @@ require_once __DIR__ . '/includes/job-categories.php';
                             <p class="text-muted small mb-0">Guidance for profile building and application tracking.</p>
                         </div>
                     </div>
-                </div>
+                               </div>
                 <div class="col-md-3">
                     <div class="card why-choose-card h-100 border-0 rounded-soft p-3">
                         <div class="card-body p-3 text-center">

@@ -478,6 +478,10 @@ function admin_badge(string $status): string
                     <strong><?php echo htmlspecialchars((string)($job['experience_level'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></strong>
                 </div>
                 <div class="detail-card">
+                    <h5>Category</h5>
+                    <strong><?php echo htmlspecialchars((string)($job['category'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></strong>
+                </div>
+                <div class="detail-card">
                     <h5>Salary Range</h5>
                     <strong><?php echo htmlspecialchars($salaryDisplay, ENT_QUOTES, 'UTF-8'); ?></strong>
                 </div>

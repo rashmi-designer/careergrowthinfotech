@@ -160,7 +160,7 @@ if ($page > $totalPages) {
 }
 
 $jobs = [];
-$sql = 'SELECT id, title, company, location, job_type, experience_level, salary_min, salary_max, last_date, created_at FROM jobs ' . $whereSql . ' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?';
+$sql = 'SELECT id, title, company, category, location, job_type, experience_level, salary_min, salary_max, last_date, created_at FROM jobs ' . $whereSql . ' ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?';
 $stmt = $conn->prepare($sql);
 if ($stmt) {
     $bindValues = $params;
@@ -753,6 +753,9 @@ if ($categoryFilter !== '') {
                             <span><i class="bi bi-geo-alt"></i><?php echo htmlspecialchars($jobLocation, ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php if ($experience !== ''): ?>
                                 <span><i class="bi bi-person-workspace"></i><?php echo htmlspecialchars($experience, ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($job['category'])): ?>
+                                <span><i class="bi bi-grid"></i><?php echo htmlspecialchars((string)$job['category'], ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php endif; ?>
                             <?php if (!empty($job['last_date'])): ?>
                                 <span><i class="bi bi-calendar3"></i>Last date: <?php echo htmlspecialchars(cg_format_date((string)$job['last_date']), ENT_QUOTES, 'UTF-8'); ?></span>

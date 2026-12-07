@@ -24,6 +24,7 @@ if (!function_exists('cg_job_categories')) {
             'Design & Creative' => ['icon' => 'bi-palette', 'description' => 'Find graphic, product, UI/UX and creative design opportunities.'],
             'Legal & Compliance' => ['icon' => 'bi-shield-check', 'description' => 'Explore legal, regulatory, compliance and governance roles.'],
             'Architecture & Construction' => ['icon' => 'bi-building', 'description' => 'Discover architecture, civil engineering and construction opportunities.'],
+            'Food & FMCG' => ['icon' => 'bi-basket', 'description' => 'Explore food production, FMCG, beverage and consumer goods opportunities.'],
         ];
     }
 }
